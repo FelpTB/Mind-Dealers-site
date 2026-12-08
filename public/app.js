@@ -79,7 +79,8 @@ function renderHome() {
   const sala = (q.get('sala') || '').toUpperCase();
   app.innerHTML = `
   <div class="lobby">
-    <div><h1>Mind <em>Dealers</em></h1><div class="tagline">Cidade sem dono · 4 jogadores · online</div><div class="sub">As regras rodam sozinhas. As decisões são suas.</div></div>
+    <div><h1>Mind <em>Dealers</em></h1><div class="tagline">Crimmor · 4 jogadores · online</div><div class="sub">As regras rodam sozinhas. As decisões são suas.</div></div>
+    <a class="btn rules-link" href="/rules.html">? Como jogar — regras</a>
     ${ui.err ? `<div class="err">${esc(ui.err)}</div>` : ''}
     <div class="panel">
       <h2>Entrar numa sala</h2>
@@ -113,6 +114,7 @@ function renderLobby() {
     : '<div class="muted">Aguardando o anfitrião iniciar.</div>'}
       <button data-a="leave">Sair da sala</button>
     </div>
+    <a class="btn rules-link" href="/rules.html" target="_blank" rel="noopener">? Como jogar — regras</a>
   </div>`;
 }
 
@@ -336,7 +338,7 @@ function renderGame() {
   app.innerHTML = `
   <div class="top"><h1>Mind <em>Dealers</em></h1><span class="pill">Sala ${esc(V.room)}</span><span class="pill">${r}</span>
     <span class="pill ${V.dn === 'N' ? 'night' : 'day'}">${V.dn === 'N' ? '☾ Noite' : '☀ Dia'}</span><span class="turnline">${turn}</span>
-    <span class="small muted" title="semente do embaralhamento">semente ${V.seed}</span>${seats}</div>
+    <span class="small muted" title="semente do embaralhamento">semente ${V.seed}</span><a class="btn" href="/rules.html" target="_blank" rel="noopener" style="font-size:11px;padding:6px 8px">? Regras</a>${seats}</div>
   <div class="layout">
     <div class="col">${boardHTML()}${playersHTML()}</div>
     <div class="col">${promptHTML()}${meHTML()}${handHTML()}${logHTML()}</div>

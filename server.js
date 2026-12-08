@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { Game } = require('./server/engine');
+const DATA = require('./server/data');
 
 const PORT = Number(process.env.PORT || 3000);
 const PUB = path.join(__dirname, 'public');
@@ -68,6 +69,8 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname;
 
   if (p === '/health') return json(res, 200, { ok: true, rooms: rooms.size });
+  if (p === '/api/rules-data') return json(res, 200, { cards: DATA.CARDS, locations: DATA.LOCATIONS, rounds: DATA.ROUNDS, rules: DATA.RULES });
+  if (p === '/regras') { res.writeHead(302, { Location: '/rules.html' }); return res.end(); }
 
   if (req.method === 'POST' && p.startsWith('/api/')) {
     const b = await body(req);

@@ -1,5 +1,5 @@
 'use strict';
-// Cenário de fundo em pixel art: a cidade à noite (ou de dia, sob a fumaça).
+// Cenário de fundo em pixel art: Crimmor à noite (ou de dia, sob a fumaça).
 // Desenha num canvas de baixa resolução e amplia com image-rendering: pixelated.
 (() => {
   const cv = document.getElementById('city');
