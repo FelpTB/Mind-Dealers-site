@@ -418,3 +418,18 @@ button.qlink:hover:not(:disabled) { background: #12303a; box-shadow: 0 0 0 2px v
 .city ul { padding-left: 20px; }
 .top nav.links { display: flex; gap: 4px; flex-wrap: wrap; }
 @media (max-width: 700px) { .facts { grid-template-columns: 1fr 1fr; } .econ { columns: 1; } .city-hero { padding-top: 30px; } }
+
+/* ---------------------------------------------------------------- conta Aster66 */
+.verif { display: inline-grid; place-items: center; width: 15px; height: 15px; font: 700 10px/1 var(--label); color: #04121a; background: var(--good); vertical-align: middle; box-shadow: 1px 1px 0 #000; text-shadow: none; }
+.panel.account { box-shadow: 0 -3px 0 0 #2a7f6e, 0 3px 0 0 #2a7f6e, -3px 0 0 0 #2a7f6e, 3px 0 0 0 #2a7f6e, 6px 9px 0 0 rgba(0,0,0,.6); }
+.panel.account h2 { color: var(--good); }
+.my-room { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; background: #0b0918; }
+.my-room button { margin-left: auto; font-size: 11px; padding: 7px 9px; }
+input.locked { color: var(--good); cursor: not-allowed; }
+.auth-modal { max-width: 440px; }
+.auth-tabs { display: flex; gap: 4px; }
+.auth-tabs button { flex: 1; }
+.auth-form { display: grid; gap: 10px; }
+.auth-form label { display: grid; gap: 4px; font: 700 11px var(--label); text-transform: uppercase; color: var(--muted); }
+.auth-form input { width: calc(100% - 6px); }
+.auth-ok { color: var(--good); font-family: var(--label); font-size: 12px; text-transform: uppercase; }

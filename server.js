@@ -12,6 +12,35 @@ const PORT = Number(process.env.PORT || 3000);
 const PUB = path.join(__dirname, 'public');
 const rooms = new Map();
 
+// ---------------------------------------------------------------- contas Aster66 (Supabase)
+// URL e chave PÚBLICA (anon) do projeto Supabase do Aster66 — as mesmas já publicadas no site do Aster66.
+// Podem ser trocadas pelas variáveis SUPABASE_URL / SUPABASE_ANON_KEY; SUPABASE_URL=off desliga o login.
+const SUPA = {
+  url: process.env.SUPABASE_URL || 'https://ocwwzbpsciytclqpkfxv.supabase.co',
+  key: process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jd3d6YnBzY2l5dGNscXBrZnh2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxNzUzMDYsImV4cCI6MjA5MTc1MTMwNn0.LoX5ayTuS7e-HcnGiib5seCmi2hT4pbTbXi1crgHaPA',
+  aster: process.env.ASTER_SITE_URL || 'https://felptb.github.io/Aster66-Site/',
+};
+const AUTH_ON = SUPA.url !== 'off';
+const userCache = new Map(); // access token → { user, exp }
+
+// Confere o token de acesso direto no Supabase; devolve { id, name } ou null.
+async function verifyUser(accessToken) {
+  if (!AUTH_ON || !accessToken || typeof accessToken !== 'string' || accessToken.length > 4096) return null;
+  const hit = userCache.get(accessToken);
+  if (hit && hit.exp > Date.now()) return hit.user;
+  try {
+    const r = await fetch(`${SUPA.url}/auth/v1/user`, { headers: { apikey: SUPA.key, Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return null;
+    const u = await r.json();
+    if (!u || !u.id) return null;
+    const name = String(u.user_metadata?.full_name || (u.email || '').split('@')[0] || 'Jogador').trim().slice(0, 20);
+    const user = { id: u.id, name };
+    if (userCache.size > 2000) userCache.clear();
+    userCache.set(accessToken, { user, exp: Date.now() + 5 * 60 * 1000 });
+    return user;
+  } catch (e) { return null; }
+}
+
 const token = () => crypto.randomBytes(12).toString('hex');
 function code() {
   const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -28,7 +57,7 @@ function seatsFor(room, tok) {
 function lobbyView(room, tok) {
   return {
     lobby: true, room: room.code, test: room.test, host: tok === room.hostToken,
-    seats: room.seats.map(s => s.name), mySeats: seatsFor(room, tok), started: !!room.game,
+    seats: room.seats.map(s => s.name), verified: room.seats.map(s => !!s.userId), mySeats: seatsFor(room, tok), started: !!room.game,
   };
 }
 
@@ -39,6 +68,7 @@ function viewFor(room, tok, seat) {
   const v = room.game.view(s);
   v.room = room.code; v.mySeats = mine; v.test = room.test; v.host = tok === room.hostToken;
   v.seatNames = room.seats.map(x => x.name);
+  v.verified = room.seats.map(x => !!x.userId);
   return v;
 }
 
@@ -68,6 +98,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
 
+  if (p === '/config.js') {
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+    return res.end(`window.MD_SUPABASE = ${AUTH_ON ? JSON.stringify(SUPA) : 'null'};`);
+  }
   if (p === '/health') return json(res, 200, { ok: true, rooms: rooms.size });
   if (p === '/api/rules-data') return json(res, 200, { cards: DATA.CARDS, locations: DATA.LOCATIONS, rounds: DATA.ROUNDS, rules: DATA.RULES });
   if (p === '/regras') { res.writeHead(302, { Location: '/rules.html' }); return res.end(); }
@@ -75,11 +109,25 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'POST' && p.startsWith('/api/')) {
     const b = await body(req);
-    const name = String(b.name || '').trim().slice(0, 20);
+    // com conta Aster66, o nome e a identidade vêm do Supabase (não do formulário)
+    const acct = b.auth ? await verifyUser(b.auth) : null;
+    if (b.auth && !acct) return json(res, 401, { error: 'Sua sessão da conta Aster66 expirou. Entre de novo.', authExpired: true });
+    const name = acct ? acct.name : String(b.name || '').trim().slice(0, 20);
+    if (p === '/api/my-rooms') {
+      if (!acct) return json(res, 401, { error: 'Entre com sua conta.' });
+      const list = [];
+      for (const r of rooms.values()) {
+        const i = r.seats.findIndex(s => s.userId === acct.id);
+        if (i < 0) continue;
+        list.push({ room: r.code, token: r.seats[i].token, seat: i, test: r.test, started: !!r.game, over: !!(r.game && r.game.over), players: r.seats.map(s => s.name), touched: r.touched });
+      }
+      list.sort((x, y) => y.touched - x.touched);
+      return json(res, 200, { rooms: list.slice(0, 10) });
+    }
     if (p === '/api/create') {
       if (!name) return json(res, 400, { error: 'Informe seu nome.' });
       const room = { code: code(), test: !!b.test, hostToken: token(), seats: [], clients: new Set(), game: null, touched: Date.now() };
-      room.seats.push({ name, token: room.hostToken });
+      room.seats.push({ name, token: room.hostToken, userId: acct ? acct.id : null });
       if (room.test) ['Jogador 2', 'Jogador 3', 'Jogador 4'].forEach(n => room.seats.push({ name: n, token: room.hostToken }));
       rooms.set(room.code, room);
       return json(res, 200, { room: room.code, token: room.hostToken });
@@ -87,11 +135,14 @@ const server = http.createServer(async (req, res) => {
     const room = rooms.get(String(b.room || '').toUpperCase());
     if (!room) return json(res, 404, { error: 'Sala não encontrada.' });
     if (p === '/api/join') {
+      // a mesma conta volta para o próprio assento (de outro aparelho, por exemplo)
+      const mine = acct ? room.seats.findIndex(s => s.userId === acct.id) : -1;
+      if (mine >= 0) return json(res, 200, { room: room.code, token: room.seats[mine].token, seat: mine });
       if (!name) return json(res, 400, { error: 'Informe seu nome.' });
       if (room.game) return json(res, 400, { error: 'A partida já começou.' });
       if (room.seats.length >= 4) return json(res, 400, { error: 'Sala cheia (4 jogadores).' });
       const t = token();
-      room.seats.push({ name, token: t });
+      room.seats.push({ name, token: t, userId: acct ? acct.id : null });
       broadcast(room);
       return json(res, 200, { room: room.code, token: t });
     }

@@ -6,7 +6,9 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 let S = load('md_session');            // { room, token, seat }
 let V = null;                          // último estado recebido
 let es = null;
-const ui = { mode: null, give: null, take: null, sel: [], key: null, follow: true, modal: null, seed: '', err: '' };
+const ui = { mode: null, give: null, take: null, sel: [], key: null, follow: true, modal: null, seed: '', err: '', myRooms: null };
+const A = window.Auth || { enabled: false, user: null, name: () => '', token: async () => null, onChange() {}, ready: Promise.resolve(null) };
+const VERIF = '<span class="verif" title="Conta Aster66 verificada">✓</span>';
 
 function load(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
 function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } }
@@ -21,7 +23,7 @@ async function api(path, body) {
   try {
     const r = await fetch('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) { toast(j.error || 'Erro'); return null; }
+    if (!r.ok) { toast(j.error || 'Erro'); if (j.authExpired && A.signOut) A.signOut(); return null; }
     return j;
   } catch (e) { toast('Sem conexão com o servidor.'); return null; }
 }
@@ -73,6 +75,40 @@ async function send(answer) {
 }
 
 // ------------------------------------------------------------------ telas iniciais
+// conta Aster66: com login, o nome vem da conta
+function nameInput(id) {
+  if (A.user) return `<input id="${id}" value="${esc(A.name())}" readonly title="Nome da sua conta Aster66" class="locked">`;
+  return `<input id="${id}" placeholder="Seu nome" maxlength="20" value="${esc(load('md_name') || '')}">`;
+}
+
+function accountHTML() {
+  if (!A.enabled) return '';
+  if (!A.user) {
+    return `<div class="panel account">
+      <h2>Conta Aster66</h2>
+      <div class="small">Entre com a mesma conta do <a href="${A.asterUrl}" target="_blank" rel="noopener">Aster66</a> para usar seu nome verificado <span class="verif">✓</span> e voltar às suas partidas de qualquer aparelho. É opcional: dá para jogar como convidado.</div>
+      <div class="row"><button class="primary" data-a="login">Entrar</button><button data-a="signup">Criar conta</button></div>
+    </div>`;
+  }
+  const rooms = ui.myRooms;
+  const list = rooms == null ? '<div class="small muted">Procurando suas partidas…</div>'
+    : rooms.length ? rooms.map((r, i) => `<div class="my-room"><b>Sala ${esc(r.room)}</b> <span class="small muted">${r.over ? 'encerrada' : r.started ? 'em andamento' : 'no lobby'} · ${r.players.map(esc).join(', ')}</span><button class="primary" data-a="resume" data-i="${i}">${r.started && !r.over ? 'Voltar' : 'Abrir'}</button></div>`).join('')
+    : '<div class="small muted">Nenhuma partida sua aberta agora.</div>';
+  return `<div class="panel account">
+    <h2>Conta Aster66</h2>
+    <div class="row"><span>Conectado como <b>${esc(A.name())}</b> ${VERIF}</span><button data-a="logout" style="margin-left:auto">Sair</button></div>
+    <h3 style="font-size:12px;margin:8px 0 2px">Suas partidas</h3>${list}
+  </div>`;
+}
+
+async function loadMyRooms() {
+  const auth = await A.token();
+  if (!auth) { ui.myRooms = null; return; }
+  const r = await fetch('/api/my-rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auth }) }).then(x => x.json()).catch(() => null);
+  ui.myRooms = (r && r.rooms) || [];
+  if (!S) renderHome();
+}
+
 function renderHome() {
   document.body.dataset.dn = 'N';
   const q = new URLSearchParams(location.search);
@@ -82,15 +118,16 @@ function renderHome() {
     <div><h1>Mind <em>Dealers</em></h1><div class="tagline">Crimmor · 4 jogadores · online</div><div class="sub">As regras rodam sozinhas. As decisões são suas.</div></div>
     <div class="row"><a class="btn rules-link" href="/rules.html">? Como jogar — regras</a><a class="btn rules-link" href="/cidade.html">♠ Conheça Crimmor</a></div>
     ${ui.err ? `<div class="err">${esc(ui.err)}</div>` : ''}
+    ${accountHTML()}
     <div class="panel">
       <h2>Entrar numa sala</h2>
       <input id="jcode" placeholder="Código da sala" value="${esc(sala)}" maxlength="4" style="text-transform:uppercase">
-      <input id="jname" placeholder="Seu nome" maxlength="20" value="${esc(load('md_name') || '')}">
+      ${nameInput('jname')}
       <button class="primary" data-a="join">Entrar</button>
     </div>
     <div class="panel">
       <h2>Criar sala</h2>
-      <input id="cname" placeholder="Seu nome" maxlength="20" value="${esc(load('md_name') || '')}">
+      ${nameInput('cname')}
       <label class="row small"><input type="checkbox" id="ctest"> Modo teste: eu controlo os 4 jogadores neste navegador</label>
       <button class="primary" data-a="create">Criar sala</button>
     </div>
@@ -106,7 +143,7 @@ function renderLobby() {
     <div class="panel">
       <div class="row"><input readonly value="${esc(link)}" style="flex:1" onclick="this.select()"><button data-a="copy" data-v="${esc(link)}">Copiar link</button></div>
       <h2>Jogadores (${V.seats.length}/4)</h2>
-      ${[0, 1, 2, 3].map(i => `<div class="seat">${V.seats[i] ? `<span class="name p${i}">${esc(V.seats[i])}</span>${V.mySeats.includes(i) ? ' <span class="muted small">(você)</span>' : ''}` : '<span class="muted">aguardando…</span>'}</div>`).join('')}
+      ${[0, 1, 2, 3].map(i => `<div class="seat">${V.seats[i] ? `<span class="name p${i}">${esc(V.seats[i])}</span>${V.verified && V.verified[i] ? ' ' + VERIF : ''}${V.mySeats.includes(i) ? ' <span class="muted small">(você)</span>' : ''}` : '<span class="muted">aguardando…</span>'}</div>`).join('')}
       ${V.host ? `
         <div class="row"><input id="seed" placeholder="Semente (opcional)" value="${esc(ui.seed)}" oninput="ui.seed=this.value" style="width:170px">
         <button class="primary" data-a="start" ${V.seats.length === 4 ? '' : 'disabled'}>Iniciar partida</button></div>
@@ -186,7 +223,7 @@ function playersHTML() {
     if (p.bet) st.push('Apostou');
     if (!p.alive) st.push('Eliminado');
     return `<tr class="${p.alive ? '' : 'dead'} ${V.turn && V.turn.pid === id ? 'active' : ''}">
-      <td>${p.prestige}. ${pn(id)}</td><td>${p.level}</td><td>${p.move || '—'}</td>
+      <td>${p.prestige}. ${pn(id)}${V.verified && V.verified[id] ? ' ' + VERIF : ''}</td><td>${p.level}</td><td>${p.move || '—'}</td>
       <td>${p.loc ? esc(V.locs.find(l => l.id === p.loc).name) : '—'}</td><td>${p.handCount}</td>
       <td>${p.equips.map(e => `<span class="tag ${e.vis ? 'vis' : ''}" title="${esc(e.text)}">${esc(e.name)}</span>`).join(' ') || '—'}</td>
       <td class="small">${st.join(' · ')}</td></tr>`;
@@ -410,21 +447,29 @@ document.addEventListener('click', async e => {
   switch (a) {
     case 'create': {
       const name = document.getElementById('cname').value.trim();
-      store('md_name', name);
-      const r = await api('create', { name, test: document.getElementById('ctest').checked });
+      if (!A.user) store('md_name', name);
+      const r = await api('create', { name, test: document.getElementById('ctest').checked, auth: await A.token() || undefined });
       if (r) { S = { room: r.room, token: r.token, seat: 0 }; store('md_session', S); ui.err = ''; connect(); }
       break;
     }
     case 'join': {
       const name = document.getElementById('jname').value.trim();
-      store('md_name', name);
-      const r = await api('join', { room: document.getElementById('jcode').value.trim().toUpperCase(), name });
-      if (r) { S = { room: r.room, token: r.token, seat: 0 }; store('md_session', S); ui.err = ''; history.replaceState(null, '', '/'); connect(); }
+      if (!A.user) store('md_name', name);
+      const r = await api('join', { room: document.getElementById('jcode').value.trim().toUpperCase(), name, auth: await A.token() || undefined });
+      if (r) { S = { room: r.room, token: r.token, seat: r.seat || 0 }; store('md_session', S); ui.err = ''; history.replaceState(null, '', '/'); connect(); }
+      break;
+    }
+    case 'login': A.open('entrar'); break;
+    case 'signup': A.open('cadastrar'); break;
+    case 'logout': await A.signOut(); break;
+    case 'resume': {
+      const r = ui.myRooms && ui.myRooms[Number(d.i)];
+      if (r) { S = { room: r.room, token: r.token, seat: r.seat }; store('md_session', S); ui.err = ''; connect(); }
       break;
     }
     case 'copy': navigator.clipboard && navigator.clipboard.writeText(d.v); toast('Link copiado.'); break;
     case 'start': ui.modal = null; await api('start', { room: S.room, token: S.token, seed: ui.seed }); break;
-    case 'leave': if (es) es.close(); S = null; store('md_session', null); V = null; ui.modal = null; renderHome(); break;
+    case 'leave': if (es) es.close(); S = null; store('md_session', null); V = null; ui.modal = null; renderHome(); loadMyRooms(); break;
     case 'seat': ui.follow = false; setSeat(Number(d.s)); break;
     case 'follow': ui.follow = t.checked; if (V) onView(); break;
     case 'modal': ui.modal = d.m || null; renderGame(); break;
@@ -463,6 +508,8 @@ document.addEventListener('click', async e => {
   }
 });
 
+A.onChange(() => { ui.myRooms = null; if (!S) { renderHome(); loadMyRooms(); } });
+A.ready.then(() => { if (!S) { renderHome(); loadMyRooms(); } });
 connect();
 
 // Esc fecha janelas de ajuda e de local

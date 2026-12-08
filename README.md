@@ -30,6 +30,18 @@ Cuidados:
 - Mantenha **1 réplica** (já definido em `railway.json`): com mais de uma, jogadores da mesma sala poderiam cair em servidores diferentes.
 - O Railway verifica a saúde do servidor em `/health`.
 
+## Conta Aster66 (login opcional)
+
+O login usa o **mesmo projeto Supabase do site Aster66**: quem tem conta lá entra aqui com o mesmo e-mail e senha (e vice-versa).
+Sem conta, continua dando para jogar como convidado.
+
+- Com conta, o nome do jogador vem da conta (com selo ✓), e a lista "Suas partidas" permite voltar ao seu assento de outro aparelho.
+- O servidor confere o token de acesso direto no Supabase (`/auth/v1/user`); o navegador nunca escolhe a identidade.
+- Só a chave **pública** (anon) é usada. Nunca coloque a `service_role` aqui.
+- Variáveis opcionais: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ASTER_SITE_URL` (padrão: os valores do Aster66). `SUPABASE_URL=off` desliga o login.
+- Confirmação de e-mail e "esqueci minha senha" seguem as URLs configuradas no painel do Supabase (hoje, o site do Aster66).
+  Para os links voltarem ao Mind Dealers, adicione o domínio do Railway em **Authentication → URL Configuration → Redirect URLs**.
+
 **Modo teste:** ao criar a sala, marque "Modo teste" para controlar os 4 jogadores no mesmo navegador.
 A opção "seguir decisões" troca de assento sozinha para quem precisa decidir. A semente repete um embaralhamento.
 
@@ -46,7 +58,7 @@ node test/fuzz.js 300
 | `server/data.js` | Cartas, locais, mapa, rodadas e números das regras (exportados do Notion). Edite aqui para mudar dados. |
 | `server/engine.js` | Motor de regras: preparação, turnos, efeitos, transições, Modo Serafim, vitórias. |
 | `server.js` | Servidor HTTP: salas, informação oculta por jogador, atualização ao vivo (SSE). |
-| `public/` | Interface web (HTML/CSS/JS puro). `rules.html` é o manual da versão online (em `/rules.html` ou `/regras`); a lista de cartas e locais vem de `server/data.js`. `help.js` tem os textos das janelas de dúvida (botões "?") da partida. `cidade.html` (em `/crimmor`) apresenta a cidade de Crimmor, com textos do Notion do Aster66. |
+| `public/` | Interface web (HTML/CSS/JS puro). `auth.js` faz o login com a conta Aster66 (Supabase, `vendor/supabase.js`). `rules.html` é o manual da versão online (em `/rules.html` ou `/regras`); a lista de cartas e locais vem de `server/data.js`. `help.js` tem os textos das janelas de dúvida (botões "?") da partida. `cidade.html` (em `/crimmor`) apresenta a cidade de Crimmor, com textos do Notion do Aster66. |
 | `test/fuzz.js` | Teste com partidas aleatórias. |
 
 ## O que é automático
