@@ -29,12 +29,25 @@ async function api(path, body) {
 function connect() {
   if (es) es.close();
   if (!S) { renderHome(); return; }
-  es = new EventSource(`/api/stream?room=${encodeURIComponent(S.room)}&token=${encodeURIComponent(S.token)}&seat=${S.seat || 0}`);
+  const url = `/api/stream?room=${encodeURIComponent(S.room)}&token=${encodeURIComponent(S.token)}&seat=${S.seat || 0}`;
+  const mine = es = new EventSource(url);
   es.onmessage = e => { V = JSON.parse(e.data); onView(); };
   es.onerror = () => {
-    if (es.readyState === 2) { S = null; store('md_session', null); ui.err = 'Sala não encontrada (o servidor pode ter reiniciado).'; renderHome(); }
+    if (mine.readyState !== 2 || leaving || es !== mine) return;
+    // a conexão fechou: só esquece a sessão se o servidor disser que a sala não existe mais
+    setTimeout(async () => {
+      if (leaving || es !== mine) return;
+      const ac = new AbortController();
+      const r = await fetch(url, { signal: ac.signal }).catch(() => null);
+      ac.abort();
+      if (r && r.status === 404) { S = null; store('md_session', null); ui.err = 'Sala não encontrada (o servidor pode ter reiniciado).'; renderHome(); }
+      else connect();
+    }, 1500);
   };
 }
+let leaving = false;
+addEventListener('pagehide', () => { leaving = true; });
+addEventListener('pageshow', e => { leaving = false; if (e.persisted) connect(); });
 
 function setSeat(s) {
   if (!S || S.seat === s) return;
@@ -61,11 +74,12 @@ async function send(answer) {
 
 // ------------------------------------------------------------------ telas iniciais
 function renderHome() {
+  document.body.dataset.dn = 'N';
   const q = new URLSearchParams(location.search);
   const sala = (q.get('sala') || '').toUpperCase();
   app.innerHTML = `
   <div class="lobby">
-    <div><h1>Mind Dealers</h1><div class="muted">Protótipo online — regras automatizadas, decisões dos jogadores.</div></div>
+    <div><h1>Mind <em>Dealers</em></h1><div class="tagline">Cidade sem dono · 4 jogadores · online</div><div class="sub">As regras rodam sozinhas. As decisões são suas.</div></div>
     ${ui.err ? `<div class="err">${esc(ui.err)}</div>` : ''}
     <div class="panel">
       <h2>Entrar numa sala</h2>
@@ -83,10 +97,11 @@ function renderHome() {
 }
 
 function renderLobby() {
+  document.body.dataset.dn = 'N';
   const link = `${location.origin}/?sala=${V.room}`;
   app.innerHTML = `
   <div class="lobby">
-    <div><h1>Sala ${esc(V.room)}</h1><div class="muted">${V.test ? 'Modo teste (você controla os 4 assentos).' : 'Compartilhe o código ou o link com mais 3 jogadores.'}</div></div>
+    <div><h1>Sala <em>${esc(V.room)}</em></h1><div class="muted">${V.test ? 'Modo teste (você controla os 4 assentos).' : 'Compartilhe o código ou o link com mais 3 jogadores.'}</div></div>
     <div class="panel">
       <div class="row"><input readonly value="${esc(link)}" style="flex:1" onclick="this.select()"><button data-a="copy" data-v="${esc(link)}">Copiar link</button></div>
       <h2>Jogadores (${V.seats.length}/4)</h2>
@@ -311,6 +326,7 @@ function modalHTML() {
 }
 
 function renderGame() {
+  document.body.dataset.dn = V.boardDn || V.dn;
   const r = `Rodada ${V.round}/11 · Período ${V.period}`;
   const turn = V.turn ? `Vez de ${pn(V.turn.pid)}` : '';
   const seats = V.test ? `<div class="seats"><span class="small muted">Ver como:</span>${V.mySeats.map(s => `<button class="${s === S.seat ? 'sel' : ''} ${V.waitingOn.includes(s) ? 'waiting' : ''}" data-a="seat" data-s="${s}">${esc(V.players[s].name)}</button>`).join('')}
@@ -318,8 +334,8 @@ function renderGame() {
   const logEl = document.getElementById('log');
   const atBottom = !logEl || logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 40;
   app.innerHTML = `
-  <div class="top"><h1>Mind Dealers</h1><span class="pill">Sala ${esc(V.room)}</span><span class="pill">${r}</span>
-    <span class="pill ${V.dn === 'N' ? 'night' : 'day'}">${V.dn === 'N' ? '☾ Noite' : '☀ Dia'}</span><span>${turn}</span>
+  <div class="top"><h1>Mind <em>Dealers</em></h1><span class="pill">Sala ${esc(V.room)}</span><span class="pill">${r}</span>
+    <span class="pill ${V.dn === 'N' ? 'night' : 'day'}">${V.dn === 'N' ? '☾ Noite' : '☀ Dia'}</span><span class="turnline">${turn}</span>
     <span class="small muted" title="semente do embaralhamento">semente ${V.seed}</span>${seats}</div>
   <div class="layout">
     <div class="col">${boardHTML()}${playersHTML()}</div>
