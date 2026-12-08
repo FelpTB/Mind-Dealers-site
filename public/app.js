@@ -157,7 +157,7 @@ function renderLobby() {
 
 // ------------------------------------------------------------------ jogo
 const pn = id => `<span class="name p${id}">${esc(V.players[id].name)}</span>`;
-const chip = id => `<span class="chip p${id}">${esc(V.players[id].name)}${V.players[id].serafim ? ' ✦' : ''}</span>`;
+const chip = id => `<span class="chip p${id}">${esc(V.players[id].name)}${V.players[id].serafim ? ' <span class="sera-mark">✦</span>' : ''}</span>`;
 const DECK = { normal: 'Normal', luxo: 'Luxo' };
 const MODE = { acao: 'Ação', reacao: 'Reação', revelacao: 'Revelação', equip: 'Equipamento' };
 
@@ -314,7 +314,7 @@ function meHTML() {
   const m = V.me; if (!m) return '';
   const me = V.players[S.seat];
   return `<div class="panel">
-    <div class="row"><span class="muted">Você é</span> ${pn(S.seat)} <span class="muted">·</span> <span class="role">${esc(m.roleName)}${me.serafim ? ' (Serafim)' : ''}</span> ${HELP[m.role] ? qm(m.role) : ''}</div>
+    <div class="row"><span class="muted">Você é</span> ${pn(S.seat)} <span class="muted">·</span> <span class="role r-${m.role}">${esc(m.roleName)}</span>${me.serafim ? ' <span class="role r-serafim">Serafim</span>' : ''} ${HELP[m.role] ? qm(m.role) : ''}</div>
     <ul class="win">${m.win.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
     <div class="small" style="margin-top:6px">Vislumbres na mão/equipados: <b>${m.visCount}</b> · Limite de mão: ${m.handLimit}${m.bet != null ? ` · Aposta no Cassino: ${m.bet}` : ''}${me.trust ? ' · Você tem o Marcador de Confiança' : ''}</div>
     <div class="help-row"><span class="small muted">Dúvidas:</span>${['serafim', 'vislumbre', 'confianca', 'objetivo'].map(k => `<button class="qlink" data-a="help" data-k="${k}">${esc(HELP[k].t)}</button>`).join('')}</div>

@@ -7,7 +7,8 @@
   const ctx = cv.getContext('2d');
   const SCALE = 3;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const NEON = ['#ff2e88', '#2ee6ff', '#ffb83d', '#b26bff', '#7dff6a'];
+  // letreiros: laranja (Serafim) e verde (Mind Dealers) dominam; lilás, azul e ouro aparecem pouco
+  const NEON = ['#ff7a1f', '#22f08a', '#ff7a1f', '#22f08a', '#ffa24d', '#6dffad', '#c48bff', '#5aa8ff', '#ffd24a'];
   let W, H, layers, stars, rain, cars, mix = 1, lastDraw = 0, nextCar = 0, seed;
   const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
@@ -18,7 +19,7 @@
     const defs = [
       { speed: 1.2, base: H * 0.62, minH: H * 0.20, maxH: H * 0.46, col: '#1a1630', win: '#4a3f78', on: 0.22, bw: [8, 20] },
       { speed: 3, base: H * 0.80, minH: H * 0.22, maxH: H * 0.56, col: '#110e22', win: '#ffcf7a', on: 0.24, bw: [12, 28] },
-      { speed: 7, base: H + 1, minH: H * 0.12, maxH: H * 0.36, col: '#07060e', win: '#2ee6ff', on: 0.14, bw: [16, 36], neon: true },
+      { speed: 7, base: H + 1, minH: H * 0.12, maxH: H * 0.36, col: '#07060e', win: '#22f08a', on: 0.14, bw: [16, 36], neon: true },
     ];
     layers = defs.map(L => {
       L.b = [];
@@ -72,7 +73,7 @@
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, mixc('#2b4560', '#06051a', mix));
     g.addColorStop(0.55, mixc('#8a6a7a', '#1b0d33', mix));
-    g.addColorStop(1, mixc('#e8935e', '#4a1142', mix));
+    g.addColorStop(1, mixc('#e8935e', '#123a2c', mix));
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
     // estrelas (só à noite)
@@ -142,7 +143,7 @@
 
     // neblina no chão e tom do dia
     const fog = ctx.createLinearGradient(0, H * 0.7, 0, H);
-    fog.addColorStop(0, 'rgba(255,46,136,0)'); fog.addColorStop(1, `rgba(${mix > 0.5 ? '120,30,110' : '230,140,90'},0.35)`);
+    fog.addColorStop(0, 'rgba(255,122,31,0)'); fog.addColorStop(1, `rgba(${mix > 0.5 ? '18,90,58' : '230,140,90'},0.35)`);
     ctx.fillStyle = fog; ctx.fillRect(0, Math.floor(H * 0.7), W, H);
 
     // chuva
