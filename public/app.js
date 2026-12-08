@@ -115,7 +115,7 @@ function renderHome() {
   const sala = (q.get('sala') || '').toUpperCase();
   app.innerHTML = `
   <div class="lobby">
-    <div><h1>Mind <em>Dealers</em></h1><div class="tagline">Crimmor · 4 jogadores · online</div><div class="sub">As regras rodam sozinhas. As decisões são suas.</div></div>
+    <div class="brand"><img class="logo logo-xl" src="/logo.svg" alt="" width="128" height="128"><div><h1>Mind <em>Dealers</em></h1><div class="tagline">Crimmor · 4 jogadores · online</div></div></div><div><div class="sub">As regras rodam sozinhas. As decisões são suas.</div></div>
     <div class="row"><a class="btn rules-link" href="/rules.html">? Como jogar — regras</a><a class="btn rules-link" href="/cidade.html">♠ Conheça Crimmor</a></div>
     ${ui.err ? `<div class="err">${esc(ui.err)}</div>` : ''}
     ${accountHTML()}
@@ -428,7 +428,7 @@ function renderGame() {
   const logEl = document.getElementById('log');
   const atBottom = !logEl || logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 40;
   app.innerHTML = `
-  <div class="top"><h1>Mind <em>Dealers</em></h1><span class="pill">Sala ${esc(V.room)}</span><button class="pill" data-a="help" data-k="rodadas" title="Rodadas e períodos">${r}</button>
+  <div class="top"><h1><img class="logo" src="/logo.svg" alt="" width="32" height="32"><span>Mind <em>Dealers</em></span></h1><span class="pill">Sala ${esc(V.room)}</span><button class="pill" data-a="help" data-k="rodadas" title="Rodadas e períodos">${r}</button>
     <button class="pill ${V.dn === 'N' ? 'night' : 'day'}" data-a="help" data-k="diaNoite" title="Dia e noite">${V.dn === 'N' ? '☾ Noite' : '☀ Dia'}</button><span class="turnline">${turn}</span>
     <span class="small muted" title="semente do embaralhamento">semente ${V.seed}</span><button class="help-btn" data-a="help" data-k="">? Ajuda</button><a class="btn" href="/rules.html" target="_blank" rel="noopener" style="font-size:11px;padding:6px 8px">Manual ↗</a>${seats}</div>
   <div class="layout">

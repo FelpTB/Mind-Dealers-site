@@ -95,6 +95,12 @@ input[type="checkbox"]:checked { background: var(--good); box-shadow: 0 -3px 0 0
 .top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 16px; position: sticky; top: 0; z-index: 5;
   background: rgba(7, 6, 14, .9); border-bottom: 3px solid var(--line); box-shadow: 0 3px 0 #000, 0 6px 24px rgba(var(--sera-rgb),.15); backdrop-filter: blur(3px); }
 .top h1 { font-size: 22px; margin-right: 6px; }
+/* logo: olho na chama verde (gerado por tools/logo.js) */
+.logo { display: block; image-rendering: pixelated; flex: none; filter: drop-shadow(0 0 6px rgba(var(--md-rgb),.45)); }
+.top h1, .top h1 a { display: flex; align-items: center; gap: 8px; }
+.top h1 .logo { width: 32px; height: 32px; }
+.brand { display: flex; align-items: center; gap: 18px; }
+.logo-xl { width: clamp(88px, 22vw, 128px); height: auto; filter: drop-shadow(4px 4px 0 #000) drop-shadow(0 0 18px rgba(var(--md-rgb),.4)); }
 .pill { font: 700 11px/1 var(--label); text-transform: uppercase; letter-spacing: .5px; padding: 6px 8px; background: var(--panel2); white-space: nowrap;
   box-shadow: 0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line); margin: 2px; }
 .pill.night { background: var(--night); color: #cfd4ff; box-shadow: 0 -2px 0 0 #6b5cff, 0 2px 0 0 #6b5cff, -2px 0 0 0 #6b5cff, 2px 0 0 0 #6b5cff, 0 0 12px rgba(107,92,255,.6); }
@@ -274,6 +280,7 @@ ul.win li::marker { content: "■ "; color: var(--accent); }
 @media (max-width: 600px) {
   .top { padding: 8px 10px; gap: 6px; }
   .top h1 { font-size: 18px; width: 100%; }
+  .top h1 .logo { width: 26px; height: 26px; }
   .layout { padding: 12px 8px 30px; }
   .tracks { grid-template-columns: 1fr; }
   .lobby { padding-top: 28px; }
