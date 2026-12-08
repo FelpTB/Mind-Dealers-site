@@ -124,10 +124,15 @@ const chip = id => `<span class="chip p${id}">${esc(V.players[id].name)}${V.play
 const DECK = { normal: 'Normal', luxo: 'Luxo' };
 const MODE = { acao: 'Ação', reacao: 'Reação', revelacao: 'Revelação', equip: 'Equipamento' };
 
+// botão "?" que abre uma explicação (textos em help.js)
+const qm = k => `<button class="qm" data-a="help" data-k="${k}" title="O que é isto?" aria-label="Ajuda: ${esc(HELP[k].t)}">?</button>`;
+const CARD_CACHE = {};
+
 function cardHTML(c, extra = '', cls = '', attrs = '') {
-  if (!c) return `<div class="card hidden ${cls}" ${attrs}>Carta virada para baixo${extra}</div>`;
+  if (!c) return `<div class="card hidden ${cls}" ${attrs}>Carta virada para baixo ${qm('escondida')}${extra}</div>`;
+  if (c.id) CARD_CACHE[c.id] = c;
   return `<div class="card ${c.vis ? 'vis' : ''} ${c.deck === 'luxo' ? 'luxo' : ''} ${cls}" ${attrs}>
-    <div class="cn">${esc(c.name)}</div>
+    <div class="cn">${esc(c.name)}${c.id ? `<button class="qm" data-a="cardhelp" data-id="${esc(c.id)}" title="Como esta carta funciona?" aria-label="Ajuda sobre ${esc(c.name)}">?</button>` : ''}</div>
     <div class="tags">${c.vis ? '<span class="tag vis">Vislumbre</span>' : ''}<span class="tag ${c.deck === 'luxo' ? 'luxo' : ''}">${DECK[c.deck] || ''}</span>${c.cat ? `<span class="tag">${esc(c.cat)}</span>` : ''}${c.mode ? `<span class="tag">${MODE[c.mode]}</span>` : ''}${c.active ? '<span class="tag vis">ATIVA</span>' : ''}</div>
     <div class="ct">${c.vis && c.mode !== 'equip' && c.mode !== 'revelacao' ? '<b>Modo Serafim:</b> ' : ''}${esc(c.text)}</div>
     ${extra}
@@ -167,7 +172,7 @@ function boardHTML() {
     </div>`;
   }).join('');
   return `<div class="board-wrap"><div class="board ${V.boardDn === 'N' ? 'night' : ''}"><svg viewBox="-30 -30 960 720" preserveAspectRatio="none">${paths}</svg>${locs}</div></div>
-  <div class="legend"><span><i></i>Calçada (1 passo)</span><span><i class="al"></i>Alameda (desce 1 de prestígio)</span><span><i class="be"></i>Beco (prestígio Alto/Médio descarta 1)</span><span>? = carta virada para baixo</span><span>✦ = Serafim</span></div>`;
+  <div class="legend"><span><i></i>Calçada (1 passo)</span><span><i class="al"></i>Alameda (desce 1 de prestígio)</span><span><i class="be"></i>Beco (prestígio Alto/Médio descarta 1)</span><span>? = carta virada para baixo</span><span>✦ = Serafim</span><span class="legend-help">${qm('movimento')} caminhos ${qm('locais')} locais</span></div>`;
 }
 
 function playersHTML() {
@@ -188,14 +193,26 @@ function playersHTML() {
   }).join('');
   const mt = V.moveTrack.map((id, i) => `<li>${id != null ? pn(id) : '<span class="muted">—</span>'} <span class="muted small">(${V.moveSteps[i]} passos)</span></li>`).join('');
   return `<div class="panel">
-    <h2>Jogadores (ordem de prestígio)</h2>
+    <h2>Jogadores (ordem de prestígio) ${qm('prestigio')}</h2>
     <div style="overflow-x:auto"><table class="players"><tr><th>Prestígio</th><th>Nível</th><th>Mov.</th><th>Local</th><th>Mão</th><th>Equip.</th><th>Status</th></tr>${rows}</table></div>
     <div class="tracks" style="margin-top:10px">
-      <div><h2>Trilha de Movimento</h2><ol>${mt}</ol></div>
-      <div><h2>Baralhos</h2><div class="small">Normal: ${V.decks.normal} · Luxo: ${V.decks.luxo}<br>Descarte: ${V.discard.normal.length} normais, ${V.discard.luxo.length} de luxo</div>
+      <div><h2>Trilha de Movimento ${qm('ordem')}</h2><ol>${mt}</ol></div>
+      <div><h2>Baralhos ${qm('baralhos')}</h2><div class="small">Normal: ${V.decks.normal} · Luxo: ${V.decks.luxo}<br>Descarte: ${V.discard.normal.length} normais, ${V.discard.luxo.length} de luxo</div>
       <button data-a="modal" data-m="discard" style="margin-top:6px">Ver descartes</button></div>
     </div>
   </div>`;
+}
+
+function promptTopic(pr) {
+  const t = pr.text || '';
+  if (pr.sub === 'transition' || /Serafim|Confiança/.test(t)) return 'serafim';
+  if (/Trilha de Movimento|Manipular|sua posição/.test(t)) return 'ordem';
+  if (/Cassino/.test(t)) return 'cassino';
+  if (/Reagir|reação|interagindo|Escudo Humano|Dor Compartilhada|Conversa Longa/.test(t)) return 'reacao';
+  if (/equipamento/i.test(t)) return 'equip';
+  if (/descart/i.test(t)) return 'mao';
+  if (/Surto/.test(t)) return 'acao';
+  return null;
 }
 
 function promptHTML() {
@@ -211,11 +228,13 @@ function promptHTML() {
     const opts = withCards
       ? `<div class="cards">${pr.options.map(o => o.card ? cardHTML(o.card, `<div class="acts"><button class="primary" data-a="opt" data-id="${esc(o.id)}">${esc(o.label)}</button></div>`) : `<div><button data-a="opt" data-id="${esc(o.id)}">${esc(o.label)}</button></div>`).join('')}</div>`
       : `<div class="opts">${pr.options.map(o => `<button class="${o.id === 'cancel' ? '' : 'primary'}" data-a="opt" data-id="${esc(o.id)}" ${o.disabled ? 'disabled' : ''}>${esc(o.label)}</button>`).join('')}</div>`;
-    return `<div class="panel prompt"><div class="ptext">${esc(pr.text)}</div>${pr.card ? cardHTML(pr.card) : ''}${pr.sub === 'location' ? '<div class="small muted">Você também pode clicar no local no mapa.</div>' : ''}${opts}</div>`;
+    const tp = promptTopic(pr);
+    return `<div class="panel prompt"><div class="ptext">${esc(pr.text)} ${tp ? qm(tp) : ''}</div>${pr.card ? cardHTML(pr.card) : ''}${pr.sub === 'location' ? '<div class="small muted">Você também pode clicar no local no mapa.</div>' : ''}${opts}</div>`;
   }
   if (pr.kind === 'cards') {
     const n = ui.sel.length;
-    return `<div class="panel prompt"><div class="ptext">${esc(pr.text)}</div>
+    const tp = promptTopic(pr);
+    return `<div class="panel prompt"><div class="ptext">${esc(pr.text)} ${tp ? qm(tp) : ''}</div>
       <div class="cards">${pr.cards.map(c => cardHTML(c, '', 'selectable ' + (ui.sel.includes(c.uid) ? 'selected' : ''), `data-a="pick" data-uid="${c.uid}"`)).join('')}</div>
       <div class="row" style="margin-top:8px"><button class="primary" data-a="cards-ok" ${n >= pr.min && n <= pr.max ? '' : 'disabled'}>Confirmar (${n}/${pr.min === pr.max ? pr.min : pr.min + '–' + pr.max})</button></div></div>`;
   }
@@ -228,7 +247,7 @@ function turnHTML(o) {
   let wizard = '';
   if (ui.mode === 'influence') {
     const loc = V.locs.find(l => l.id === me.loc);
-    wizard = `<div class="panel" style="margin-top:8px"><b>Influenciar ${esc(loc.name)}</b>
+    wizard = `<div class="panel" style="margin-top:8px"><b>Influenciar ${esc(loc.name)}</b> ${qm('influenciar')}
       <div class="small muted">1) Escolha a carta do local que você vai pegar${V.boardDn === 'N' && me.loc !== 'mercado' ? ' (às cegas, à noite)' : ''}. 2) Clique na carta da sua mão que vai deixar (lá embaixo).</div>
       <div class="cards" style="margin-top:6px">${o.influence.cards.map((c, i) => cardHTML(c.up ? c : null, '', 'selectable ' + (ui.take === i ? 'selected' : ''), `data-a="take" data-i="${i}"`)).join('')}</div>
       <div class="row" style="margin-top:8px">
@@ -237,10 +256,10 @@ function turnHTML(o) {
         <button data-a="mode" data-m="">Cancelar</button></div></div>`;
   }
   return `<div class="panel prompt">
-    <div class="row"><span class="ptext" style="margin:0">Sua vez</span><span class="counter">Ações: ${o.actions}</span><span class="counter">Passos: ${o.steps}</span>
+    <div class="row"><span class="ptext" style="margin:0">Sua vez ${qm('turno')}</span><span class="counter">Ações: ${o.actions}</span><span class="counter">Passos: ${o.steps}</span>
       <button class="primary" data-a="end" style="margin-left:auto">Encerrar turno</button></div>
     ${o.error ? `<div class="err">${esc(o.error)}</div>` : ''}
-    <h3 style="margin-top:10px;font-size:13px">Mover (1 passo por caminho)</h3>
+    <h3 style="margin-top:10px;font-size:13px">Mover (1 passo por caminho) ${qm('movimento')}</h3>
     <div class="moves">${o.moves.map(m => `<div><button data-a="move" data-to="${m.to}" ${m.reason ? 'disabled' : ''}>→ ${esc(m.name)} <span class="small muted">(${m.type}${m.note ? ': ' + esc(m.note) : ''})</span></button>${m.reason ? '<br>' + why(m.reason) : ''}</div>`).join('')}</div>
     <h3 style="margin-top:10px;font-size:13px">Ações</h3>
     <div class="opts">
@@ -258,9 +277,10 @@ function meHTML() {
   const m = V.me; if (!m) return '';
   const me = V.players[S.seat];
   return `<div class="panel">
-    <div class="row"><span class="muted">Você é</span> ${pn(S.seat)} <span class="muted">·</span> <span class="role">${esc(m.roleName)}${me.serafim ? ' (Serafim)' : ''}</span></div>
+    <div class="row"><span class="muted">Você é</span> ${pn(S.seat)} <span class="muted">·</span> <span class="role">${esc(m.roleName)}${me.serafim ? ' (Serafim)' : ''}</span> ${HELP[m.role] ? qm(m.role) : ''}</div>
     <ul class="win">${m.win.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
     <div class="small" style="margin-top:6px">Vislumbres na mão/equipados: <b>${m.visCount}</b> · Limite de mão: ${m.handLimit}${m.bet != null ? ` · Aposta no Cassino: ${m.bet}` : ''}${me.trust ? ' · Você tem o Marcador de Confiança' : ''}</div>
+    <div class="help-row"><span class="small muted">Dúvidas:</span>${['serafim', 'vislumbre', 'confianca', 'objetivo'].map(k => `<button class="qlink" data-a="help" data-k="${k}">${esc(HELP[k].t)}</button>`).join('')}</div>
   </div>`;
 }
 
@@ -284,11 +304,11 @@ function handHTML() {
     return cardHTML(c, extra);
   }).join('');
   const eq = me.equips.length ? `<h2 style="margin-top:10px">Equipados</h2><div class="cards">${me.equips.map(c => cardHTML(c)).join('')}</div>` : '';
-  return `<div class="panel"><h2>Sua mão (${m.hand.length}/${m.handLimit})</h2><div class="cards">${cards || '<span class="muted">Sem cartas.</span>'}</div>${eq}</div>`;
+  return `<div class="panel"><h2>Sua mão (${m.hand.length}/${m.handLimit}) ${qm('mao')}</h2><div class="cards">${cards || '<span class="muted">Sem cartas.</span>'}</div>${eq}</div>`;
 }
 
 function logHTML() {
-  return `<div class="panel"><h2>Registro</h2><div class="log" id="log">${V.log.map(e => `<div class="${e.to != null ? 'priv' : ''}">${e.to != null ? '🔒 ' : ''}${esc(e.text)}</div>`).join('')}</div></div>`;
+  return `<div class="panel"><h2>Registro ${qm('registro')}</h2><div class="log" id="log">${V.log.map(e => `<div class="${e.to != null ? 'priv' : ''}">${e.to != null ? '🔒 ' : ''}${esc(e.text)}</div>`).join('')}</div></div>`;
 }
 
 function modalHTML() {
@@ -308,6 +328,8 @@ function modalHTML() {
       <div class="cards">${it.cards.map(c => cardHTML(c)).join('') || '<span class="muted">Mão vazia.</span>'}</div>
       <div><button class="primary" data-a="inbox" data-id="${it.id}">OK</button></div></div></div>`;
   }
+  if (ui.modal && ui.modal.startsWith('help:')) return helpModal(ui.modal.slice(5));
+  if (ui.modal && ui.modal.startsWith('card:')) return cardHelpModal(ui.modal.slice(5));
   if (ui.modal === 'discard') {
     return `<div class="overlay"><div class="modal"><h2>Pilhas de descarte</h2>
       <h3 style="font-size:13px">Normal (${V.discard.normal.length})</h3><div class="cards">${V.discard.normal.slice().reverse().map(c => cardHTML(c)).join('')}</div>
@@ -316,7 +338,7 @@ function modalHTML() {
   }
   if (ui.modal && ui.modal.startsWith('loc:')) {
     const l = V.locs.find(x => x.id === ui.modal.slice(4));
-    return `<div class="overlay"><div class="modal"><h2>${esc(l.name)}</h2>
+    return `<div class="overlay"><div class="modal"><h2>${esc(l.name)} ${qm('locais')}${l.id === 'cassino' ? qm('cassino') : ''}</h2>
       <div class="small">Abre: ${l.open === '24' ? '24h' : l.open === 'D' ? 'Dia' : 'Noite'} · Lotação ${l.players.length}/${l.cap} · ${l.isOpen ? 'Aberto agora' : 'Fechado agora'}</div>
       <div>${esc(l.text)}</div>
       <div class="mini" style="font-size:13px">${l.players.map(chip).join(' ')}</div>
@@ -325,6 +347,39 @@ function modalHTML() {
       <div><button data-a="modal" data-m="">Fechar</button></div></div></div>`;
   }
   return '';
+}
+
+function helpModal(k) {
+  const close = '<button data-a="modal" data-m="">Fechar</button>';
+  if (!HELP[k]) {
+    return `<div class="overlay"><div class="modal help"><h2>Ajuda</h2>
+      <div class="small muted">Escolha um assunto. Os botões <span class="qm static">?</span> espalhados pela tela também abrem estas explicações.</div>
+      <div class="help-index">${Object.keys(HELP).map(t => `<button data-a="help" data-k="${t}">${esc(HELP[t].t)}</button>`).join('')}</div>
+      <div class="row"><a class="btn" href="/rules.html" target="_blank" rel="noopener">Manual completo ↗</a>${close}</div></div></div>`;
+  }
+  const h = HELP[k];
+  return `<div class="overlay"><div class="modal help"><h2>${esc(h.t)}</h2>
+    <div class="help-body">${h.h}</div>
+    ${h.rel.length ? `<div class="help-rel"><span class="small muted">Veja também:</span>${h.rel.map(r => `<button class="qlink" data-a="help" data-k="${r}">${esc(HELP[r].t)}</button>`).join('')}</div>` : ''}
+    <div class="row"><button data-a="help" data-k="">Todos os assuntos</button><a class="btn" href="/rules.html#${h.a}" target="_blank" rel="noopener">Ler no manual ↗</a>${close}</div></div></div>`;
+}
+
+function cardHelpModal(id) {
+  const c = CARD_CACHE[id];
+  if (!c) return helpModal('');
+  const MODEHELP = { acao: 'acao', reacao: 'reacao', revelacao: 'revelacao', equip: 'equip' };
+  const parts = [];
+  if (c.mode && MODEHELP[c.mode]) parts.push(`<h3>${esc(HELP[MODEHELP[c.mode]].t)}</h3>${HELP[MODEHELP[c.mode]].h}`);
+  if (c.vis) parts.push(`<h3>É um Vislumbre</h3><p>Conta para as vitórias (na mão para o Cidadão; nos locais para o Mind Dealer e contra o Artista). O efeito marcado <b>Modo Serafim</b> só pode ser usado pelo Serafim.</p>`);
+  if (c.cat && CARD_CAT[c.cat]) parts.push(`<h3>${esc(c.cat)}</h3><p>${CARD_CAT[c.cat]}</p>`);
+  parts.push(`<h3>Baralho ${c.deck === 'luxo' ? 'de luxo' : 'normal'}</h3><p>${c.deck === 'luxo' ? 'Carta mais forte. Vem de locais como Banco, Sede dos Mercenários e do Mercado à noite.' : 'Carta comum: é o baralho de onde se compram cartas.'}</p>`);
+  if (CARD_NOTES[c.id]) parts.push(`<h3>No site</h3><p>${esc(CARD_NOTES[c.id])}</p>`);
+  const rel = [c.mode && MODEHELP[c.mode], c.vis && 'vislumbre', c.vis && 'serafim'].filter(Boolean);
+  return `<div class="overlay"><div class="modal help"><h2>Como funciona: ${esc(c.name)}</h2>
+    <div class="help-card">${cardHTML(c)}</div>
+    <div class="help-body">${parts.join('')}</div>
+    <div class="help-rel"><span class="small muted">Veja também:</span>${rel.map(r => `<button class="qlink" data-a="help" data-k="${r}">${esc(HELP[r].t)}</button>`).join('')}</div>
+    <div class="row"><button data-a="help" data-k="">Todos os assuntos</button><button data-a="modal" data-m="">Fechar</button></div></div></div>`;
 }
 
 function renderGame() {
@@ -336,9 +391,9 @@ function renderGame() {
   const logEl = document.getElementById('log');
   const atBottom = !logEl || logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 40;
   app.innerHTML = `
-  <div class="top"><h1>Mind <em>Dealers</em></h1><span class="pill">Sala ${esc(V.room)}</span><span class="pill">${r}</span>
-    <span class="pill ${V.dn === 'N' ? 'night' : 'day'}">${V.dn === 'N' ? '☾ Noite' : '☀ Dia'}</span><span class="turnline">${turn}</span>
-    <span class="small muted" title="semente do embaralhamento">semente ${V.seed}</span><a class="btn" href="/rules.html" target="_blank" rel="noopener" style="font-size:11px;padding:6px 8px">? Regras</a>${seats}</div>
+  <div class="top"><h1>Mind <em>Dealers</em></h1><span class="pill">Sala ${esc(V.room)}</span><button class="pill" data-a="help" data-k="rodadas" title="Rodadas e períodos">${r}</button>
+    <button class="pill ${V.dn === 'N' ? 'night' : 'day'}" data-a="help" data-k="diaNoite" title="Dia e noite">${V.dn === 'N' ? '☾ Noite' : '☀ Dia'}</button><span class="turnline">${turn}</span>
+    <span class="small muted" title="semente do embaralhamento">semente ${V.seed}</span><button class="help-btn" data-a="help" data-k="">? Ajuda</button><a class="btn" href="/rules.html" target="_blank" rel="noopener" style="font-size:11px;padding:6px 8px">Manual ↗</a>${seats}</div>
   <div class="layout">
     <div class="col">${boardHTML()}${playersHTML()}</div>
     <div class="col">${promptHTML()}${meHTML()}${handHTML()}${logHTML()}</div>
@@ -373,6 +428,8 @@ document.addEventListener('click', async e => {
     case 'seat': ui.follow = false; setSeat(Number(d.s)); break;
     case 'follow': ui.follow = t.checked; if (V) onView(); break;
     case 'modal': ui.modal = d.m || null; renderGame(); break;
+    case 'help': ui.modal = 'help:' + (d.k || ''); renderGame(); break;
+    case 'cardhelp': ui.modal = 'card:' + d.id; renderGame(); break;
     case 'inbox': store(`md_seen_${V.room}_${S.seat}`, Number(d.id)); renderGame(); break;
     case 'loc': {
       if (V.prompt && V.prompt.sub === 'location' && V.prompt.options.some(o => o.id === 'l:' + d.loc)) { send('l:' + d.loc); break; }
@@ -407,3 +464,8 @@ document.addEventListener('click', async e => {
 });
 
 connect();
+
+// Esc fecha janelas de ajuda e de local
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && V && !V.lobby && ui.modal && ui.modal !== 'closed-over') { ui.modal = null; renderGame(); }
+});

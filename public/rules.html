@@ -5,7 +5,7 @@
 <canvas id="city" aria-hidden="true"></canvas><div class="scan"></div><div class="vignette"></div>
 
 <header class="top">
-  <h1>Mind <em>Dealers</em></h1><span class="pill">Manual de regras</span>
+  <h1>Mind <em>Dealers</em></h1><span class="pill">Como jogar</span>
   <span class="spacer"></span>
   <a class="btn primary" href="/">▶ Jogar</a>
 </header>
@@ -15,20 +15,19 @@
   <h2>Sumário</h2>
   <ol>
     <li><a href="#objetivo">Objetivo do jogo</a></li>
-    <li><a href="#componentes">Componentes</a></li>
-    <li><a href="#preparacao">Preparação</a></li>
+    <li><a href="#comecar">Começando uma partida</a></li>
+    <li><a href="#tela">A tela do jogo</a></li>
     <li><a href="#conceitos">Conceitos</a></li>
-    <li><a href="#rodada">Como jogar uma rodada</a></li>
+    <li><a href="#rodada">Como é uma rodada</a></li>
     <li><a href="#cartas-regras">Cartas</a></li>
     <li><a href="#ordem">Ordem de turno</a></li>
     <li><a href="#acoes">Ações do turno</a></li>
     <li><a href="#movimento">Movimento e caminhos</a></li>
     <li><a href="#locais">Locais</a></li>
-    <li><a href="#manutencao">Dia, noite e manutenção</a></li>
+    <li><a href="#manutencao">Dia e noite</a></li>
     <li><a href="#funcoes">Funções e vitória</a></li>
     <li><a href="#serafim">Modo Serafim</a></li>
     <li><a href="#lista-cartas">Lista de cartas</a></li>
-    <li><a href="#online">Na versão online</a></li>
   </ol>
 </nav>
 
@@ -45,48 +44,43 @@
   <p class="muted small">As condições detalhadas estão em <a href="#funcoes">Funções e vitória</a>.</p>
 </section>
 
-<section class="panel" id="componentes">
-  <h2>Componentes</h2>
-  <table class="rtable">
-    <tr><th>Componente</th><th>Para que serve</th><th>Qtd.</th></tr>
-    <tr><td>Meeple de jogador</td><td>Mostra onde cada jogador está no mapa. São diferentes entre si, mas não denunciam a função.</td><td>4</td></tr>
-    <tr><td>Meeple do Serafim</td><td>Marca o Serafim no tabuleiro depois que o Artista se revela.</td><td>1</td></tr>
-    <tr><td>Marcador de Confiança</td><td>Indica que o Artista concedeu sua confiança a outro jogador.</td><td>1</td></tr>
-    <tr><td>Cartas normais</td><td>Cartas de impacto básico. Vão para a maioria dos locais e para as mãos.</td><td id="n-normal">74</td></tr>
-    <tr><td>Cartas de luxo</td><td>Cartas mais fortes, distribuídas em locais específicos.</td><td id="n-luxo">23</td></tr>
-    <tr><td>Tabuleiro de jogo</td><td>Espaços para os locais, caminhos entre eles e as trilhas de <b>Prestígio</b>, <b>Movimento</b> e <b>Rodadas</b>.</td><td>1</td></tr>
-    <tr><td>Marcadores</td><td>De Prestígio e de Movimento (um de cada por jogador) e o Marcador de Rodadas.</td><td>4+4+1</td></tr>
-    <tr><td>Cartas de local</td><td>Descrevem cada local e suas regras.</td><td>9</td></tr>
-    <tr><td>Tabuleiro individual e biombo</td><td>Organizam e escondem as cartas de cada jogador; o verso do biombo resume as ações.</td><td>4</td></tr>
-    <tr><td>Cartas de função</td><td>Artista, 2 Cidadãos, Mind Dealer e Serafim (todas com o mesmo verso).</td><td>5</td></tr>
-    <tr><td>Cartas de aposta</td><td>Numeradas de 0 a 5, usadas no Cassino.</td><td>6</td></tr>
-  </table>
+<section class="panel" id="comecar">
+  <h2>Começando uma partida</h2>
+  <ol class="steps">
+    <li>Um jogador clica em <b>Criar sala</b> e recebe um código de 4 letras (e um link).</li>
+    <li>Os outros três entram com <b>Entrar numa sala</b>, usando o código ou o link.</li>
+    <li>Com 4 jogadores, quem criou a sala clica em <b>Iniciar partida</b>.</li>
+  </ol>
+  <div class="note">Quer aprender sozinho? Marque <b>Modo teste</b> ao criar a sala: você controla os 4 jogadores no mesmo navegador, e a opção <b>seguir decisões</b> troca de jogador sozinha para quem precisa decidir.</div>
+  <h3>O que o site prepara</h3>
+  <ul>
+    <li>Os 9 locais são sorteados nos espaços do mapa (o mapa muda a cada partida).</li>
+    <li>Cada local recebe suas cartas de influência; entre elas há <b>7 Vislumbres</b> escondidos.</li>
+    <li>Todos começam no <b>Edifício Ashton</b>, com <b>5 cartas normais</b> na mão.</li>
+    <li>Cada jogador recebe em segredo uma função: <b>Artista</b>, <b>Mind Dealer</b> ou <b>Cidadão</b> (há 2 Cidadãos).</li>
+    <li>A ordem inicial de prestígio é sorteada.</li>
+  </ul>
+  <div id="setup-table"></div>
 </section>
 
-<section class="panel" id="preparacao">
-  <h2>Preparação</h2>
-  <h3>Do jogo</h3>
-  <ol class="steps">
-    <li>Separe os baralhos de luxo, normal, de locais e de funções.</li>
-    <li>Embaralhe os locais e distribua-os pelos espaços do tabuleiro (o mapa muda a cada partida).</li>
-    <li>Coloque o Marcador de Rodadas no início da trilha.</li>
-    <li>Separe as cartas de influência de cada local (tabela abaixo). Entre elas devem entrar <b>7 Vislumbres</b> (número de locais influenciáveis − 2).</li>
-    <li>Deixe o meeple do Serafim no espaço dele no tabuleiro.</li>
-  </ol>
-  <h3>Dos jogadores</h3>
-  <ol class="steps">
-    <li>Todos começam no <b>Edifício Ashton</b>.</li>
-    <li>A ordem inicial de prestígio começa pelo último jogador que fez uma obra de arte e segue no sentido horário (online, é sorteada).</li>
-    <li>Cada jogador recebe <b>5 cartas normais</b>.</li>
-    <li>Cada jogador recebe uma carta de função em segredo (o Serafim fica de fora).</li>
-  </ol>
-  <div id="setup-table"></div>
+<section class="panel" id="tela">
+  <h2>A tela do jogo</h2>
+  <dl class="types">
+    <dt>Barra do topo</dt><dd>Rodada, período, se é <b>dia</b> ou <b>noite</b> e de quem é a vez.</dd>
+    <dt>Mapa</dt><dd>Os locais, os caminhos entre eles e onde cada jogador está. Clique num local para ver suas regras e cartas. No seu turno, os destinos possíveis acendem em <span style="color:var(--good)">verde</span>.</dd>
+    <dt>Caixa rosa</dt><dd>Aparece sempre que <b>você</b> precisa decidir algo: escolher posição, agir no turno, reagir a uma carta, apostar…</dd>
+    <dt>Sua função</dt><dd>Mostra sua função secreta e como você vence.</dd>
+    <dt>Sua mão</dt><dd>Suas cartas, com os botões <b>Usar</b> e <b>Equipar</b> quando é possível.</dd>
+    <dt>Registro</dt><dd>Tudo o que aconteceu. Linhas com 🔒 só você vê.</dd>
+    <dt><span class="qm-demo">?</span></dt><dd>Os botões de interrogação abrem uma explicação rápida da regra ou da carta ao lado, sem sair da partida.</dd>
+  </dl>
+  <p>O site cuida de tudo o que é automático: contar passos e ações, validar movimentos, trocar posições de prestígio, aplicar dano, limite de mão, efeitos das cartas e dos locais, viradas de dia e noite e condições de vitória. Você só toma as decisões.</p>
 </section>
 
 <section class="panel" id="conceitos">
   <h2>Conceitos</h2>
   <h3>Prestígio</h3>
-  <p>É a posição do jogador na hierarquia social de Crimmor, marcada na Trilha de Prestígio de 1 a 4, com um jogador por posição.</p>
+  <p>É a posição do jogador na hierarquia social de Crimmor, de 1 a 4, com um jogador por posição. A tabela <b>Jogadores</b> da partida está sempre em ordem de prestígio.</p>
   <table class="rtable narrow"><tr><th>Nível</th><th>Classificação</th></tr><tr><td>1</td><td>Alto</td></tr><tr><td>2</td><td>Médio</td></tr><tr><td>3</td><td>Médio</td></tr><tr><td>4</td><td>Baixo</td></tr></table>
   <p><b>Subir</b> é ir em direção à posição 1; <b>descer</b> é ir em direção à 4. Ninguém sobe e desce sozinho: quem sobe troca de lugar com o jogador logo acima, e quem desce troca com o jogador logo abaixo. Quem está na posição 1 não sobe; quem está na 4 não desce (e por isso não pode usar o que exige descer, como a Alameda).</p>
   <div class="ex"><b>Exemplo — troca na trilha:</b> 1 Ana, 2 Beto, 3 Caio, 4 Duda. Caio usa <i>Construir Reputação</i> e sobe: vai para 2 e Beto desce para 3. Fica 1 Ana, 2 Caio, 3 Beto, 4 Duda.</div>
@@ -104,12 +98,12 @@
 </section>
 
 <section class="panel" id="rodada">
-  <h2>Como jogar uma rodada</h2>
-  <p>A história se passa ao longo de um mês. A cada semana os jogadores alternam turnos de dia e de noite, até a grande exposição do Artista no fim da quarta semana.</p>
+  <h2>Como é uma rodada</h2>
+  <p>A história se passa ao longo de um mês. A cada semana os jogadores alternam turnos de dia e de noite, até a grande exposição do Artista no fim da quarta semana. A partida tem 11 rodadas.</p>
   <ol class="steps big">
     <li><b>Ordem de turno:</b> em ordem de prestígio, cada jogador escolhe sua posição na Trilha de Movimento. O jogador de maior prestígio pode <b>Manipular</b>.</li>
     <li><b>Turnos:</b> na ordem da Trilha de Movimento, cada jogador se move e faz até 2 ações.</li>
-    <li><b>Fim da rodada:</b> o Marcador de Rodadas avança. Se o período mudar, faça a <a href="#manutencao">manutenção</a>.</li>
+    <li><b>Fim da rodada:</b> o jogo passa para a próxima rodada. Se o período mudar, acontece a <a href="#manutencao">virada de dia e noite</a>.</li>
   </ol>
   <h3>Trilha de rodadas</h3>
   <div id="rounds-track" class="rounds-track"></div>
@@ -118,23 +112,23 @@
 <section class="panel" id="cartas-regras">
   <h2>Cartas</h2>
   <h3>Mão = vida</h3>
-  <p>O limite é de <b>5 cartas na mão</b> (7 para o Serafim). Se passar do limite, descarte <b>imediatamente</b> até voltar a ele. As cartas na mão são seus <b>pontos de vida</b>: cada ponto de <b>dano</b> é uma carta descartada, e quem fica sem cartas é <b>eliminado</b> (seus equipamentos são descartados e o peão sai do tabuleiro). Equipar uma carta tira ela da mão, então também diminui sua vida.</p>
+  <p>O limite é de <b>5 cartas na mão</b> (7 para o Serafim). Se passar do limite, o site pede na hora que você escolha o que descartar. As cartas na mão são seus <b>pontos de vida</b>: cada ponto de <b>dano</b> é uma carta descartada, e quem fica sem cartas é <b>eliminado</b> (seus equipamentos são descartados e ele sai do mapa). Equipar uma carta tira ela da mão, então também diminui sua vida.</p>
   <div class="ex"><b>Exemplo — limite de mão:</b> Beto tem 5 cartas e usa <i>Negociação</i> (compre 2). Descarta a Negociação (fica com 4), compra 2 (fica com 6) e descarta uma à escolha, voltando a 5.</div>
   <h3>Tipos de carta</h3>
   <dl class="types">
     <dt><span class="tag">Ação</span></dt><dd>Usada com a ação <b>Usar Carta</b> no seu turno e depois descartada.</dd>
-    <dt><span class="tag">Reação</span></dt><dd>Usada a qualquer momento, mesmo fora do seu turno, quando a situação descrita acontece (ex.: <i>Escudo Humano</i> ao receber um efeito, <i>Extintor de Incêndio</i> contra um Ataque). Não gasta ação.</dd>
-    <dt><span class="tag">Revelação</span></dt><dd>Funciona quando é virada para cima numa transição de Noite para Dia. Na prática: coloque-a num local com <b>Influenciar</b> e espere ela ser revelada.</dd>
-    <dt><span class="tag">Equipamento</span></dt><dd>Fica à sua frente, virada para cima. Só se pode ter 1 equipamento (2 com <i>Aumento de Inventário</i>). Efeitos “Equipado:” valem enquanto ela estiver equipada; “Equipado: Ação:” gasta uma ação do turno.</dd>
+    <dt><span class="tag">Reação</span></dt><dd>Usada fora da sua vez, quando a situação descrita acontece (ex.: <i>Escudo Humano</i> ao receber um efeito, <i>Extintor de Incêndio</i> contra um Ataque). Você não precisa ficar atento: o site pergunta se quer usá-la na hora certa. Não gasta ação.</dd>
+    <dt><span class="tag">Revelação</span></dt><dd>Funciona quando é revelada num amanhecer (virada de Noite para Dia). Na prática: coloque-a num local com <b>Influenciar</b> e espere ela ser revelada.</dd>
+    <dt><span class="tag">Equipamento</span></dt><dd>Fica à vista de todos, na sua área de equipamento. Só se pode ter 1 equipamento (2 com <i>Aumento de Inventário</i>). Efeitos “Equipado:” valem enquanto ela estiver equipada; “Equipado: Ação:” gasta uma ação do turno.</dd>
   </dl>
-  <div class="ex"><b>Exemplo — Revelação:</b> na Rodada 3 (noite), Duda está na Arena e troca uma <i>Armadilha Explosiva</i> da mão por uma carta de lá. A Armadilha fica virada para baixo. Na passagem para a Rodada 5 (dia), ela é revelada e todos na Arena descartam 1 carta.</div>
+  <div class="ex"><b>Exemplo — Revelação:</b> na Rodada 3 (noite), Duda está na Arena e troca uma <i>Armadilha Explosiva</i> da mão por uma carta de lá. A Armadilha fica escondida no local. Na passagem para a Rodada 5 (dia), ela é revelada e todos na Arena descartam 1 carta.</div>
   <h3>Baralhos e descarte</h3>
-  <p>Há dois baralhos (normal e luxo), cada um com sua pilha de descarte. Se um baralho acabar, embaralhe o descarte dele para formar um novo. As pilhas de descarte ficam acessíveis (cartas como <i>Reciclagem</i> e <i>Tesouro do Outro</i> pegam cartas delas).</p>
+  <p>Há dois baralhos (normal e luxo), cada um com sua pilha de descarte. Se um baralho acabar, o descarte dele é embaralhado e vira o novo baralho. Você pode ver os descartes no botão <b>Ver descartes</b> (cartas como <i>Reciclagem</i> e <i>Tesouro do Outro</i> pegam cartas deles).</p>
 </section>
 
 <section class="panel" id="ordem">
   <h2>Ordem de turno</h2>
-  <p>No início de cada rodada, do maior para o menor prestígio, cada jogador escolhe uma posição livre na Trilha de Movimento. A posição define <b>quando</b> você joga e <b>quantos passos</b> pode dar:</p>
+  <p>No início de cada rodada, do maior para o menor prestígio, cada jogador escolhe uma posição livre na <b>Trilha de Movimento</b> (o site mostra os botões de posição na caixa rosa). A posição define <b>quando</b> você joga e <b>quantos passos</b> pode dar:</p>
   <table class="rtable narrow"><tr><th>Posição</th><th>Movimento</th></tr><tr><td>1 (joga primeiro)</td><td>2 passos</td></tr><tr><td>2</td><td>3 passos</td></tr><tr><td>3</td><td>3 passos</td></tr><tr><td>4 (joga por último)</td><td>4 passos</td></tr></table>
   <p><b>Manipular:</b> o jogador de prestígio mais alto pode descer um nível de prestígio para escolher a posição de outro jogador na trilha. A escolha não pode ser desfeita na rodada.</p>
   <div class="ex"><b>Exemplo:</b> prestígio 1 Ana, 2 Beto, 3 Caio, 4 Duda. Ana escolhe a posição 4 (4 passos). Para segurar Duda, ela Manipula: desce para o prestígio 2 (Beto sobe para 1) e coloca Duda na posição 1 da trilha (2 passos). Beto e Caio ficam com as posições 2 e 3.</div>
@@ -142,12 +136,12 @@
 
 <section class="panel" id="acoes">
   <h2>Ações do turno</h2>
-  <p>No seu turno você pode se mover e fazer <b>até 2 ações</b> (pode repetir a mesma):</p>
+  <p>No seu turno a caixa rosa mostra quantas <b>ações</b> e <b>passos</b> restam. Você pode se mover e fazer <b>até 2 ações</b> (pode repetir a mesma). Quando uma ação não é possível, o botão fica apagado com o motivo embaixo. Clique em <b>Encerrar turno</b> quando terminar.</p>
   <dl class="types">
-    <dt>Influenciar</dt><dd>Troque uma carta da mão por uma das cartas do local onde você está.</dd>
+    <dt>Influenciar</dt><dd>Troque uma carta da mão por uma das cartas do local onde você está. No site: clique em <b>Influenciar</b>, escolha a carta do local (às cegas, se for noite) e depois a carta da sua mão que vai deixar.</dd>
     <dt>Interagir</dt><dd>Troque uma carta da sua mão por uma carta da mão de outro jogador no mesmo local. Não pode ser recusada, exceto por cartas específicas (ex.: <i>Enganação</i>, <i>Conversa Longa</i>).</dd>
-    <dt>Usar Carta</dt><dd>Use o efeito de uma carta de Ação da mão. Ela é descartada.</dd>
-    <dt>Equipar</dt><dd>Coloque uma carta de Equipamento virada para cima à sua frente. Se já houver uma, escolha qual descartar.</dd>
+    <dt>Usar Carta</dt><dd>Use o efeito de uma carta de Ação da mão (botão <b>Usar</b> na carta). Ela é descartada.</dd>
+    <dt>Equipar</dt><dd>Botão <b>Equipar</b> na carta. Se você já tiver um equipamento, escolhe qual descartar.</dd>
     <dt>Usar Local</dt><dd>Faça a ação do local onde você está (Metrô, Cassino, Rádio).</dd>
     <dt>Efeito de Ação</dt><dd>Use um efeito “Ação:” de um equipamento (ex.: <i>Faca</i>).</dd>
   </dl>
@@ -156,7 +150,7 @@
 
 <section class="panel" id="movimento">
   <h2>Movimento e caminhos</h2>
-  <p>Andar entre locais vizinhos custa 1 passo. Seu total de passos vem da Trilha de Movimento. Você <b>pode alternar</b> entre andar e agir: andar um pouco, fazer uma ação, andar mais, fazer outra.</p>
+  <p>Andar entre locais vizinhos custa 1 passo: use os botões <b>→ local</b> da caixa rosa. Seu total de passos vem da Trilha de Movimento. Você <b>pode alternar</b> entre andar e agir: andar um pouco, fazer uma ação, andar mais, fazer outra.</p>
   <ul>
     <li>Não é possível entrar num local <b>lotado</b> ou <b>fechado</b>.</li>
     <li>Se um local fechar com você dentro, você não é expulso, mas lá só pode Influenciar (onde for possível).</li>
@@ -179,30 +173,30 @@
 </section>
 
 <section class="panel" id="manutencao">
-  <h2>Dia, noite e manutenção</h2>
-  <p>De dia, as cartas de influência ficam <b>viradas para cima</b>; à noite, <b>para baixo</b> (o Mercado fica sempre para cima). Uma carta colocada por Influenciar fica igual às outras do local. Sempre que o jogo passa de dia para noite ou vice-versa:</p>
+  <h2>Dia e noite</h2>
+  <p>De dia, as cartas de influência dos locais ficam <b>à vista</b>; à noite, ficam <b>escondidas</b> (no Mercado, sempre à vista). Uma carta deixada com Influenciar fica igual às outras do local. Na virada de período, o site faz tudo sozinho:</p>
   <div class="two">
     <div>
       <h3>☀ Dia → ☾ Noite</h3>
-      <ol class="steps">
-        <li>Virar para baixo as cartas de influência (menos no Mercado).</li>
-        <li>Fechar Banco e Metrô; abrir o Cassino.</li>
-        <li>Repor o Hospital e trocar as cartas do Mercado (agora de luxo, mantendo os vislumbres).</li>
+      <ul>
+        <li>As cartas dos locais são escondidas (menos no Mercado).</li>
+        <li>Banco e Metrô fecham; o Cassino abre.</li>
+        <li>O Hospital é reabastecido e o Mercado troca suas cartas por cartas de luxo (os vislumbres ficam).</li>
         <li>O Artista pode (ou deve) ativar o Modo Serafim.</li>
-      </ol>
+      </ul>
     </div>
     <div>
-      <h3>☾ Noite → ☀ Dia</h3>
-      <ol class="steps">
-        <li>Virar para cima as cartas de influência; ativar as Revelações e resolver as apostas do Cassino.</li>
-        <li>Checar vitórias do Artista e do Mind Dealer.</li>
-        <li>Fechar o Cassino; abrir Banco e Metrô.</li>
-        <li>Repor o Hospital e trocar as cartas do Mercado (agora normais, mantendo os vislumbres).</li>
+      <h3>☾ Noite → ☀ Dia (amanhecer)</h3>
+      <ul>
+        <li>As cartas dos locais são reveladas. Cartas de Revelação disparam e as apostas do Cassino são pagas.</li>
+        <li>O site confere as vitórias do Artista e do Mind Dealer.</li>
+        <li>O Cassino fecha; Banco e Metrô abrem.</li>
+        <li>O Hospital é reabastecido e o Mercado volta a ter cartas normais (os vislumbres ficam).</li>
         <li>O Artista pode (ou deve) ativar o Modo Serafim.</li>
-      </ol>
+      </ul>
     </div>
   </div>
-  <div class="note"><i>Amanhecer Adiantado</i> revela as cartas de um local fora da transição. Isso ativa Revelações e conta para as vitórias.</div>
+  <div class="note">Nas viradas, <b>todos</b> os jogadores respondem a uma pergunta privada. Ela é igual para todos, para que ninguém descubra quem é o Artista pela pergunta. <i>Amanhecer Adiantado</i> revela as cartas de um local fora da virada; isso também dispara Revelações e conta para as vitórias.</div>
 </section>
 
 <section class="panel" id="funcoes">
@@ -216,7 +210,7 @@
         <li><b>Ao fim do Período Final:</b> o Mind Dealer está eliminado e nenhum Cidadão tem 3+ vislumbres na mão.</li>
         <li><b>Num amanhecer:</b> os locais são revelados e não há nenhum Vislumbre no tabuleiro.</li>
       </ul>
-      <p class="small"><b>Se for eliminado:</b> revela a carta e o jogo termina na hora.</p>
+      <p class="small"><b>Se for eliminado:</b> sua função é revelada e o jogo termina na hora.</p>
     </div>
     <div class="role-card md">
       <div class="role">Mind Dealer</div>
@@ -251,9 +245,9 @@
   </ul>
   <h3>Ao ativar</h3>
   <ol class="steps">
-    <li>O Artista mostra sua carta de função.</li>
+    <li>A função do Artista é revelada a todos.</li>
     <li>O jogo pula para o <b>Período Final</b>.</li>
-    <li>Todos voltam para o <b>Edifício Ashton</b>, e o Artista passa a usar o meeple do Serafim.</li>
+    <li>Todos voltam para o <b>Edifício Ashton</b>, e o Artista passa a ser o <b>Serafim</b> (marcado com ✦ no mapa).</li>
     <li>O Serafim compra cartas normais até ter <b>7</b> na mão.</li>
     <li>Ele pode (opcional) dar o <b>Marcador de Confiança</b> a outro jogador.</li>
   </ol>
@@ -276,18 +270,6 @@
   </div>
   <div class="small muted" id="card-count"></div>
   <div class="cards" id="card-list"><span class="muted">Carregando cartas…</span></div>
-</section>
-
-<section class="panel" id="online">
-  <h2>Na versão online</h2>
-  <p>O site cuida de tudo o que é automático: embaralhar, distribuir, contar passos e ações, validar movimento, trocar posições na trilha de prestígio, aplicar dano, limite de mão, efeitos das cartas e dos locais, viradas de dia e noite, Revelações, apostas e condições de vitória. Você só toma as decisões.</p>
-  <ul>
-    <li>Quando for sua vez de decidir, a caixa rosa de decisão aparece no topo da coluna da direita.</li>
-    <li>No seu turno, os locais para onde você pode andar acendem em <span style="color:var(--good)">verde</span> no mapa. Clique num local para ver as cartas e regras dele.</li>
-    <li>Reações aparecem como pergunta na hora certa, até fora do seu turno.</li>
-    <li>O <b>Modo teste</b> deixa uma pessoa controlar os 4 jogadores para aprender o jogo.</li>
-    <li>O mapa de caminhos ainda é provisório (o manual não define as ligações) e alguns pontos em aberto foram decididos no protótipo — veja o README do projeto.</li>
-  </ul>
 </section>
 
 <p class="center"><a class="btn primary" href="/">▶ Jogar agora</a> <a class="btn" href="#toc">▲ Voltar ao topo</a></p>

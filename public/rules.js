@@ -31,9 +31,6 @@ async function init() {
   let d;
   try { d = await fetch('/api/rules-data').then(r => r.json()); } catch (e) { document.getElementById('card-list').textContent = 'Não foi possível carregar as cartas.'; return; }
   CARDS = d.cards.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt'));
-  const sum = deck => d.cards.filter(c => c.deck === deck).reduce((n, c) => n + c.copies, 0);
-  document.getElementById('n-normal').textContent = sum('normal');
-  document.getElementById('n-luxo').textContent = sum('luxo');
 
   const L = d.locations;
   const total = L.reduce((n, l) => n + l.cards, 0);
