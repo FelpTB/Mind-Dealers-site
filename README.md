@@ -46,7 +46,7 @@ node test/fuzz.js 300
 | `server/data.js` | Cartas, locais, mapa, rodadas e números das regras (exportados do Notion). Edite aqui para mudar dados. |
 | `server/engine.js` | Motor de regras: preparação, turnos, efeitos, transições, Modo Serafim, vitórias. |
 | `server.js` | Servidor HTTP: salas, informação oculta por jogador, atualização ao vivo (SSE). |
-| `public/` | Interface web (HTML/CSS/JS puro). `rules.html` é o manual da versão online (em `/rules.html` ou `/regras`); a lista de cartas e locais vem de `server/data.js`. `help.js` tem os textos das janelas de dúvida (botões "?") da partida. |
+| `public/` | Interface web (HTML/CSS/JS puro). `rules.html` é o manual da versão online (em `/rules.html` ou `/regras`); a lista de cartas e locais vem de `server/data.js`. `help.js` tem os textos das janelas de dúvida (botões "?") da partida. `cidade.html` (em `/crimmor`) apresenta a cidade de Crimmor, com textos do Notion do Aster66. |
 | `test/fuzz.js` | Teste com partidas aleatórias. |
 
 ## O que é automático

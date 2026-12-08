@@ -80,7 +80,7 @@ function renderHome() {
   app.innerHTML = `
   <div class="lobby">
     <div><h1>Mind <em>Dealers</em></h1><div class="tagline">Crimmor · 4 jogadores · online</div><div class="sub">As regras rodam sozinhas. As decisões são suas.</div></div>
-    <a class="btn rules-link" href="/rules.html">? Como jogar — regras</a>
+    <div class="row"><a class="btn rules-link" href="/rules.html">? Como jogar — regras</a><a class="btn rules-link" href="/cidade.html">♠ Conheça Crimmor</a></div>
     ${ui.err ? `<div class="err">${esc(ui.err)}</div>` : ''}
     <div class="panel">
       <h2>Entrar numa sala</h2>
@@ -114,7 +114,7 @@ function renderLobby() {
     : '<div class="muted">Aguardando o anfitrião iniciar.</div>'}
       <button data-a="leave">Sair da sala</button>
     </div>
-    <a class="btn rules-link" href="/rules.html" target="_blank" rel="noopener">? Como jogar — regras</a>
+    <div class="row"><a class="btn rules-link" href="/rules.html" target="_blank" rel="noopener">? Como jogar — regras</a><a class="btn rules-link" href="/cidade.html" target="_blank" rel="noopener">♠ Conheça Crimmor</a></div>
   </div>`;
 }
 
@@ -355,7 +355,7 @@ function helpModal(k) {
     return `<div class="overlay"><div class="modal help"><h2>Ajuda</h2>
       <div class="small muted">Escolha um assunto. Os botões <span class="qm static">?</span> espalhados pela tela também abrem estas explicações.</div>
       <div class="help-index">${Object.keys(HELP).map(t => `<button data-a="help" data-k="${t}">${esc(HELP[t].t)}</button>`).join('')}</div>
-      <div class="row"><a class="btn" href="/rules.html" target="_blank" rel="noopener">Manual completo ↗</a>${close}</div></div></div>`;
+      <div class="row"><a class="btn" href="/rules.html" target="_blank" rel="noopener">Manual completo ↗</a><a class="btn" href="/cidade.html" target="_blank" rel="noopener">A cidade de Crimmor ↗</a>${close}</div></div></div>`;
   }
   const h = HELP[k];
   return `<div class="overlay"><div class="modal help"><h2>${esc(h.t)}</h2>

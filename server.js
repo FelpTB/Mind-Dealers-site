@@ -71,6 +71,7 @@ const server = http.createServer(async (req, res) => {
   if (p === '/health') return json(res, 200, { ok: true, rooms: rooms.size });
   if (p === '/api/rules-data') return json(res, 200, { cards: DATA.CARDS, locations: DATA.LOCATIONS, rounds: DATA.ROUNDS, rules: DATA.RULES });
   if (p === '/regras') { res.writeHead(302, { Location: '/rules.html' }); return res.end(); }
+  if (p === '/crimmor' || p === '/cidade') { res.writeHead(302, { Location: '/cidade.html' }); return res.end(); }
 
   if (req.method === 'POST' && p.startsWith('/api/')) {
     const b = await body(req);
