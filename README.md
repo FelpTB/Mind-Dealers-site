@@ -59,7 +59,7 @@ node test/fuzz.js 300
 | `server/engine.js` | Motor de regras: preparação, turnos, efeitos, transições, Modo Serafim, vitórias. |
 | `server.js` | Servidor HTTP: salas, informação oculta por jogador, atualização ao vivo (SSE). |
 | `public/` | Interface web (HTML/CSS/JS puro). `auth.js` faz o login com a conta Aster66 (Supabase, `vendor/supabase.js`). `rules.html` é o manual da versão online (em `/rules.html` ou `/regras`); a lista de cartas e locais vem de `server/data.js`. `help.js` tem os textos das janelas de dúvida (botões "?") da partida. `cidade.html` (em `/crimmor`) apresenta a cidade de Crimmor, com textos do Notion do Aster66. |
-| `tools/logo.js` | Gera o logo em pixel art (olho na chama verde): `node tools/logo.js` cria `public/logo.svg` (animado) e `public/favicon.svg`. Ajuste as chamas em `FRAMES` e as cores em `C`. |
+| `tools/logo.js` | Gera o logo em pixel art (olho na chama verde): `node tools/logo.js` cria `public/logo.svg` (animado) e `public/favicon.svg`. A silhueta vem de `TONGUES`, o movimento de um ruído que sobe pela chama (12 quadros em laço) e as cores de `C`. |
 | `test/fuzz.js` | Teste com partidas aleatórias. |
 
 ## O que é automático
